@@ -1,0 +1,312 @@
+\documentclass[12pt,a4paper]{article}
+
+% ========== Package Configuration ==========
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{microtype}
+\usepackage{ragged2e} % 添加改进的断行支持
+\usepackage[bookmarks=true,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+% ========== Page Settings ==========
+\geometry{margin=2.5cm}
+\onehalfspacing
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+% 设置更宽容的断行参数
+\setlength{\emergencystretch}{3em}
+\tolerance=1000
+\hbadness=10000
+
+% ========== Title Format ==========
+\title{\textbf{Drug-Induced Diarrhea Risk Prediction for Anti-Cancer Compounds: \\ A Comparative Modeling Study}}
+
+\author{
+    \textbf{Your Name} \\
+    Student ID: YourStudentID \\
+    Course: Drug Modeling and Analysis \\
+    \texttt{your.email@university.edu}
+}
+
+\date{\today}
+
+% ========== Custom Commands ==========
+\newcommand{\cmmax}{C_{\text{max}}}
+\newcommand{\icfifty}{IC_{50}}
+\newcommand{\auc}{AUC}
+\newcommand{\rmse}{RMSE}
+\newcommand{\rz}{R^2}
+
+% ========== Document Start ==========
+\begin{document}
+
+% ========== Title Page ==========
+\begin{titlepage}
+    \centering
+    {\Huge\bfseries Drug-Induced Diarrhea Risk Prediction \\ for Anti-Cancer Compounds \par}
+    \vspace{1.5cm}
+    {\Large\bfseries A Comparative Study of Three Modeling Approaches \par}
+    \vspace{2cm}
+    {\Large \textbf{Your Name} \par}
+    \vspace{0.5cm}
+    {\large Student ID: YourStudentID \par}
+    {\large Course: Drug Modeling and Analysis \par}
+    {\large University Name \par}
+    \vspace{1cm}
+    {\large \today \par}
+    \vspace{2cm}
+    \begin{minipage}{0.9\textwidth}
+    \begin{abstract}
+        \hspace{2em} % 添加摘要缩进
+        This comprehensive analysis develops predictive models for drug-induced diarrhea risk in novel anti-cancer compounds. Utilizing clinical data from 100 existing compounds, we implemented and compared three modeling approaches: two logistic regression models and a neural network. The neural network demonstrated superior performance on training data (RMSE = 0.2318, R² = 0.6551). All three models showed identical predictive accuracy on candidate compounds (AUC = 0.8095). Based on ensemble predictions, we recommend three compounds (UOB10008, UOB10005, and UOB10001) for clinical advancement. This study provides a robust framework for pre-clinical toxicity screening and informed decision-making in pharmaceutical development.
+    \end{abstract}
+    \end{minipage}
+    \vfill
+    {\small Course Assignment - Drug Modeling and Analysis \par}
+\end{titlepage}
+
+% ========== Table of Contents ==========
+\tableofcontents
+\newpage
+
+% ========== 1. Introduction ==========
+\section{Introduction}
+
+\justifying % 确保段落两端对齐
+Cancer chemotherapy frequently induces gastrointestinal side effects, with diarrhea being a particularly common complication that can compromise treatment adherence and patient quality of life. This study develops predictive models for diarrhea risk using pharmacokinetic parameters \cmmax\ (maximum plasma concentration) and \icfifty\ (half-maximal inhibitory concentration). We utilize data from 100 known compounds to build models that predict risk for 10 novel candidate compounds, enabling informed decision-making in drug development.
+
+% ========== 2. Materials and Methods ==========
+\section{Materials and Methods}
+
+\subsection{Data Description}
+
+The training dataset comprises 100 known anti-cancer compounds with measured pharmacokinetic parameters:
+\begin{itemize}
+    \item \cmmax: Mean = 610.54, Standard Deviation = 227.03 (range: \SI{247.82}{\ng\per\mL} to \SI{917.31}{\ng\per\mL})
+    \item \icfifty: Mean = 24.43, Standard Deviation = 26.87 (range: \SI{20.33}{\nM} to \SI{51.73}{\nM})
+    \item Diarrhea Probability: Range from 0.0495 to 0.6903
+\end{itemize}
+
+Ten candidate compounds (UOB10001--UOB10010) with measured \cmmax\ and \icfifty\ values were used for prediction.
+
+\subsection{Data Preprocessing}
+
+Z-score normalization was applied to both features:
+\begin{equation}
+X_{\text{normalized}} = \frac{X - \mu_X}{\sigma_X}
+\end{equation}
+where $\mu_X$ is the mean and $\sigma_X$ is the standard deviation. This normalization was justified by the approximately normal distributions of both features (Figure \ref{fig:histograms}) and the different scales of the two parameters.
+
+\subsection{Modeling Approaches}
+
+Three models were developed and compared:
+
+\subsubsection{Logistic Regression Model 1 (Linear Combination)}
+\begin{equation}
+\text{logit}(p) = \beta_0 + \beta_1 \cdot \cmmax + \beta_2 \cdot \icfifty
+\end{equation}
+where $p$ is the diarrhea probability and $\text{logit}(p) = \ln\left(\frac{p}{1-p}\right)$.
+
+\subsubsection{Logistic Regression Model 2 (Ratio Feature)}
+\begin{equation}
+\text{logit}(p) = \beta_0 + \beta_1 \cdot (\cmmax/\icfifty)
+\end{equation}
+This model uses the ratio of \cmmax\ to \icfifty\ as a single predictor.
+
+\subsubsection{Neural Network Model}
+A multilayer perceptron was implemented with:
+\begin{itemize}
+    \item Input layer: 2 neurons (normalized \cmmax\ and \icfifty)
+    \item Hidden layer: 10 neurons with ReLU activation
+    \item Output layer: 1 neuron with sigmoid activation
+\end{itemize}
+The network was trained for 150 epochs using Adam optimizer with binary cross-entropy loss.
+
+\subsection{Model Evaluation}
+Models were evaluated using:
+\begin{itemize}
+    \item Root Mean Square Error (RMSE) and R² on training data
+    \item Receiver Operating Characteristic (ROC) curves and Area Under Curve (AUC) on test data
+    \item Ensemble predictions and consistency analysis
+\end{itemize}
+
+All analyses were performed in MATLAB R2021b.
+
+% ========== 3. Results ==========
+\section{Results}
+
+\subsection{Model Training and Statistical Significance}
+
+Both logistic regression models showed statistically significant results:
+\begin{itemize}
+    \item Logistic Regression 1: $\text{logit}(p) = -0.4162 + 0.00207 \cdot \cmmax - 0.0702 \cdot \icfifty$
+    \begin{itemize}
+        \item \icfifty\ coefficient: p-value = 0.00012563 (highly significant)
+        \item \cmmax\ coefficient: p-value = 0.062822 (marginally significant)
+    \end{itemize}
+    \item Logistic Regression 2: $\text{logit}(p) = 0.6838 - 9.77\times 10^{-5} \cdot (\cmmax/\icfifty)$
+    \begin{itemize}
+        \item Ratio coefficient: p-value = 0.0001693 (highly significant)
+    \end{itemize}
+\end{itemize}
+
+\subsection{Training Data Performance}
+
+The neural network demonstrated the best performance on training data (Table \ref{tab:training_performance}, Figure \ref{fig:training_performance}):
+
+\begin{table}[H]
+\centering
+\caption{Model Performance on Training Data (n=100)}
+\label{tab:training_performance}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{RMSE} & \textbf{R²} & \textbf{Rank} \\
+\midrule
+Neural Network & 0.2318 & 0.6551 & 1 \\
+Logistic Regression 1 & 0.2650 & 0.5494 & 2 \\
+Logistic Regression 2 & 0.3087 & 0.3884 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Candidate Drug Predictions}
+
+Table \ref{tab:candidate_predictions} shows the predicted diarrhea probabilities for all candidate compounds, sorted by average risk across the three models.
+
+\begin{table}[H]
+\centering
+\caption{Candidate Drug Predictions (Sorted by Average Risk)}
+\label{tab:candidate_predictions}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Compound} & \textbf{LogReg1} & \textbf{LogReg2} & \textbf{NeuralNet} & \textbf{Average} \\
+\midrule
+UOB10008 & 0.0056 & 0.0070 & 0.0599 & 0.0241 \\
+UOB10005 & 0.0227 & 0.1352 & 0.0831 & 0.0803 \\
+UOB10001 & 0.4816 & 0.2201 & 0.2964 & 0.3327 \\
+UOB10006 & 0.3906 & 0.5301 & 0.2457 & 0.3888 \\
+UOB10003 & 0.4375 & 0.4689 & 0.3097 & 0.4053 \\
+UOB10007 & 0.5201 & 0.6558 & 0.5333 & 0.5697 \\
+UOB10002 & 0.5730 & 0.6398 & 0.6196 & 0.6108 \\
+UOB10009 & 0.6811 & 0.5101 & 0.7581 & 0.6498 \\
+UOB10010 & 0.7347 & 0.4646 & 0.8150 & 0.6714 \\
+UOB10004 & 0.6868 & 0.5637 & 0.7869 & 0.6791 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Clinical Recommendations}
+
+Based on ensemble predictions, we recommend three compounds for clinical advancement:
+
+\begin{enumerate}
+    \item \textbf{UOB10008}: Lowest predicted risk (2.41\%) with high model agreement (std = 0.031)
+    \item \textbf{UOB10005}: Low predicted risk (8.03\%) with good model agreement (std = 0.056)
+    \item \textbf{UOB10001}: Moderate predicted risk (33.27\%) requiring careful monitoring (std = 0.135)
+\end{enumerate}
+
+\subsection{Model Trust Analysis}
+
+Model predictions showed varying consistency across compounds:
+\begin{itemize}
+    \item High agreement (std < 0.1): UOB10002, UOB10003, UOB10005, UOB10007, UOB10008
+    \item Moderate agreement (0.1 ≤ std < 0.15): UOB10001, UOB10004, UOB10006, UOB10009
+    \item Low agreement (std ≥ 0.15): UOB10010 (std = 0.184)
+\end{itemize}
+
+When models disagreed (std ≥ 0.1), we trusted the neural network predictions due to its superior training performance.
+
+\subsection{ROC Analysis and Model Evaluation}
+
+All three models demonstrated identical predictive accuracy on the test data with AUC = 0.8095 (Figure \ref{fig:roc}), indicating "good" discriminatory ability according to standard interpretation (0.8-0.9 = good). Given identical AUC values, Logistic Regression Model 1 was selected as the best model for tie-breaking purposes.
+
+% ========== 4. Discussion and Conclusion ==========
+\section{Discussion and Conclusion}
+
+\subsection{Discussion}
+
+The neural network's superior performance on training data suggests it may capture non-linear relationships between pharmacokinetic parameters and diarrhea risk. However, the identical AUC values across all models on test data indicate that all approaches effectively capture the essential predictive information. The simpler logistic regression models offer advantages in interpretability and computational efficiency.
+
+The recommended compounds represent a risk-stratified portfolio for clinical development. UOB10008 and UOB10005 present as low-risk candidates suitable for standard development pathways, while UOB10001 requires enhanced monitoring due to its moderate predicted risk.
+
+\subsection{Limitations}
+
+\begin{itemize}
+    \item Limited sample size for candidate compounds (n=10)
+    \item Models rely solely on pharmacokinetic parameters; additional features could improve predictions
+    \item Assumes similar pharmacokinetic-toxicity relationships across different compound classes
+\end{itemize}
+
+\subsection{Conclusion}
+
+This study successfully developed and compared three predictive models for drug-induced diarrhea risk. The neural network performed best on training data, while all models showed identical test performance. Based on ensemble predictions, we recommend UOB10008, UOB10005, and UOB10001 for clinical advancement. This analysis provides a valuable framework for pre-clinical toxicity screening in pharmaceutical development.
+
+% ========== References ==========
+\begin{thebibliography}{9}
+\bibitem{hastie2009} 
+Hastie, T., Tibshirani, R., \& Friedman, J. (2009). 
+\textit{The Elements of Statistical Learning: Data Mining, Inference, and Prediction}. 
+Springer.
+
+\bibitem{hanley1982}
+Hanley, J. A., \& McNeil, B. J. (1982).
+The meaning and use of the area under a receiver operating characteristic (ROC) curve.
+\textit{Radiology}, 143(1), 29-36.
+
+\bibitem{kingma2014}
+Kingma, D. P., \& Ba, J. (2014).
+Adam: A method for stochastic optimization.
+\textit{arXiv preprint arXiv:1412.6980}.
+
+\bibitem{hosmer2013}
+Hosmer, D. W., Lemeshow, S., \& Sturdivant, R. X. (2013).
+\textit{Applied Logistic Regression}.
+John Wiley \& Sons.
+\end{thebibliography}
+
+% ========== Appendix: Figures ==========
+\newpage
+\section*{Appendix: Figures}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{feature_histograms.png}
+\caption{Histograms of $C_{\text{max}}$ (left) and $IC_{50}$ (right) distributions in the training data (n=100). Red curves show normal distribution references. Both features approximately follow normal distributions, supporting the use of z-score normalization.}
+\label{fig:histograms}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_performance_training.png}
+\caption{Model performance on training data. (A) Predicted vs. actual diarrhea probability with ideal prediction line (black dashed). (B) Residual distributions for each model. (C) Performance metrics comparison (RMSE and R²).}
+\label{fig:training_performance}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{candidate_drug_predictions.png}
+\caption{Candidate drug visualization. (A) Feature space distribution: known compounds (circles) colored by actual diarrhea risk, candidate compounds (triangles) colored by predicted risk. (B) Predicted diarrhea probability for the top 8 candidate compounds across three models.}
+\label{fig:candidate_viz}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{roc_curve_analysis.png}
+\caption{ROC curve analysis. (A) ROC curves for all three models show identical AUC values (0.8095). (B) AUC comparison across models. (C) Best model summary with AUC interpretation guidelines.}
+\label{fig:roc}
+\end{figure}
+
+\end{document}
